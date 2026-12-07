@@ -5,6 +5,8 @@ pandas>=2.0
 scikit-learn==1.8.0
 matplotlib>=3.8
 openpyxl>=3.1
-# optional: EEGNet analysis (eegnet_validation.py); install the build that matches your GPU, e.g.
+mne>=1.6            # EEGMMIDB download and EDF reading (deep-network scripts)
+moabb>=1.0          # BCI Competition IV-2a
+# deep-network scripts only; install the build that matches your GPU, e.g.
 #   pip install torch --index-url https://download.pytorch.org/whl/cu126
 # torch>=2.3

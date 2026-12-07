@@ -2,63 +2,86 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23608168.svg)](https://doi.org/10.5281/zenodo.23608168)
 
-Analysis code for *"Random data splitting and window-level significance tests overstate evidence from EEG classification: dependence-preserving permutation tests, design comparisons and simulations"* (Cho & Kim).
+Analysis code for *"Random data splitting and window-level significance tests overstate evidence from EEG classification: dependence-preserving permutation tests, simulations and deep-network evaluation"* (Cho, Lee & Kim).
 
-The pipeline evaluates EEG classification under random-window, within-recording time and cross-subject splits; compares binomial, window-level permutation and dependence-preserving permutation tests (labels exchanged between whole recordings or trials); runs label-free diagnostics (time-block pseudo-labels, participant identification); and contains ground-truth and data-calibrated simulations.
+The pipeline evaluates window-based EEG classification under random-window, within-recording time, cross-subject, trial-grouped and run-grouped splits; compares binomial, window-level permutation and dependence-preserving permutation tests (labels exchanged between whole recordings or trials, with restricted permutations as a sensitivity analysis); runs task-label-free diagnostics (time-block pseudo-labels, participant identification); contains ground-truth and data-calibrated simulations; and evaluates deep networks (EEG-Conformer, a CNN-only variant, an EEGNet variant and a standard EEGNet-8,2) under the same schemes.
 
-## Scripts and the results they reproduce (JNE manuscript numbering)
+## Data used
+
+This version analyses **only publicly available, de-identified data**:
+
+- PhysioNet EEG Motor Movement/Imagery Dataset (EEGMMIDB), https://physionet.org/content/eegmmidb/1.0.0/ (doi:10.13026/C28G6P)
+- BCI Competition IV dataset 2a, accessed through MOABB
+
+**Note on earlier versions.** Earlier versions of this repository (and of the Zenodo archive) also contained code paths for an in-house EEG cohort. That cohort has been removed from the study and from the manuscript. No result reported in the current manuscript uses those code paths. Code that remains in shared modules for that cohort (for example the reader functions in `eeg_analysis.py`) is not called by the commands below. Scripts that served only the in-house cohort have been removed from this version.
+
+## Scripts and the results they reproduce (current manuscript numbering)
 
 | Script | Reproduces |
 |---|---|
-| `eeg_analysis.py` | Reader, preprocessing, band-power features, channel QC; Table 1; data for Figs 2–6 and Figs S1–S2 (drawn by `make_figures.py`); Table S3 (channel policy, `--step 2` non-overlapping windows) |
-| `paired_ci.py`, `check_samples.py`, `fold_level.py`, `seed_repeat.py` | Paired CIs, QC exclusions (Table S2), complete cases, fold-level and five-seed analyses |
-| `eegnet_validation.py` | EEGNet analyses (Table S3, Fig. S4 in the supplement) |
-| `public_replication.py` | EEGMMIDB block and interleaved designs (Table 2, Fig. 7) |
-| `simulate_fingerprints.py` | Ground-truth simulation (Fig. 8) |
-| `calibrated_simulation.py` | Variance decomposition, calibrated simulation, ablations (Table 3, Fig. 9); `--sens-only --grid` for the sensitivity analysis |
-| `null_tests.py` | Null-hypothesis experiments on real data: binomial, window-level and dependence-preserving permutation tests (Table 4, Fig. 10A–B) |
-| `null_tests_simulation.py` | Type I error and power of evaluation-scheme × test combinations, scenarios a–f; `--scenarios g,h` implementation checks; `--scenarios b --datasets 160 --seed-offset 1000` precision extension (Table 5, Fig. 10C) |
-| `external_validation.py` | External transfer (Supplementary Results S2, Table S4, Figs S3 and S5) |
-| `make_figures.py`, `make_figs_4_5_8_S3.py`, `make_figS2_arial.py`, `make_figs_jne_new.py`, `make_fig_null_tests.py` | Figures |
+| `public_replication.py` | Block and interleaved designs of EEGMMIDB with the random forest: random, time, cross-subject and trial-grouped splits; task-label-free diagnostics (Table 1, Figure 2) |
+| `eeg_analysis.py`, `external_validation.py` | Shared modules: EEGMMIDB reading, preprocessing, band-power features and random-forest settings used by the scripts above (their in-house and cross-dataset functions are not called) |
+| `rf_run_heldout.py` | Run-grouped split in the interleaved design (whole runs of known participants held out; section 3.1) |
+| `rf_pooled_trial.py` | Random forest with the networks' pooled trial-grouped split (Table 5, matched row) |
+| `check_folds.py` | Check that the random forest and the networks used identical trial-grouped fold assignments |
+| `simulate_fingerprints.py` | Ground-truth simulation (Figure 3) |
+| `calibrated_simulation.py --datasets eegmmidb` | Variance decomposition, calibrated simulation and ablations (Table 2, Figure 4); `--sens-only --grid` for the sensitivity analysis |
+| `null_tests.py` | Null-hypothesis experiments on EEGMMIDB: binomial, window-level and dependence-preserving permutation tests (Table 3, Figure 5A–B) |
+| `restricted_permutation.py` | Observed trial order (`--inspect`) and restricted permutations in the interleaved design (Supplementary Table S4) |
+| `null_tests_simulation.py` | Type I error and power, scenarios a–f; `--scenarios g,h` implementation checks; `--scenarios b --datasets 160 --seed-offset 1000` precision extension (Table 4, Figure 5C) |
+| `check_parallel_ties.py` | Effect of parallel prediction ties on random-forest accuracy (reproducibility note in the supplement) |
+| `eeg_networks.py` | Network definitions and training used by all deep-network scripts; as a script, repeated participant-wise comparison on EEGMMIDB and BCI Competition IV-2a (Table 6, repeated rows; Figure 6) |
+| `dl_eval_schemes.py` | Deep networks under the same evaluation schemes as the random forest (Table 5) |
+| `export_eegmmidb_epochs.py` | Three-class EEGMMIDB epochs (S001–S050; 49 participants, 1832 epochs) for the deep-network comparisons |
+| `export_bci2a_epochs.py` | BCI Competition IV-2a trials through MOABB (9 participants, 5184 trials) for the deep-network comparisons |
+| `train_public_benchmark.py` | Single participant-wise split of the networks (Table 6, single-split rows; Supplementary Tables S1–S3) |
+| `deep_network_comparison.py` | Partition × initialisation comparison with unified preprocessing, including the standard EEGNet-8,2 (protocol v; section 3.7, Supplementary Results S4 and Table S5) |
+| `make_figs_jne_new.py` | Figures 2–4 (the script's internal labels Fig7–Fig9 correspond to Figures 2–4) |
+| `make_fig_null_tests.py` | Figure 5 (internal label Fig10) |
+| `make_figure6.py` | Figure 6 |
 
-Figure numbers follow the submitted JNE manuscript; see the figure captions for the exact mapping.
+Figure 1 is a schematic and is not generated by code.
 
 ## Installation
 
-Python 3.11. `pip install -r requirements.txt` (PyTorch only for `eegnet_validation.py`).
-
-## Data and paths
-
-Set `EEG_DATA_DIR`, `EEG_OUTPUT_DIR` and `EEGMMIDB_DIR` (or edit the CONFIG block of `eeg_analysis.py`). The cohort recordings cannot be shared publicly under the IRB-approved protocol; EEGMMIDB is public at https://physionet.org/content/eegmmidb/1.0.0/.
+Python 3.11. `pip install -r requirements.txt`. PyTorch is needed only for the deep-network scripts; install the build that matches your GPU.
 
 ## Reproducing the article
 
 ```
-python eeg_analysis.py --jobs 4 --policy common
-python eeg_analysis.py --jobs 4 --policy exclude
-python eeg_analysis.py --jobs 4 --policy common --step 2
-python external_validation.py --jobs 4 --out analysis_output/policy_common
-python eegnet_validation.py
-python paired_ci.py
-python check_samples.py
-python fold_level.py
-python seed_repeat.py
 python public_replication.py --jobs 4 --download --aws
+python rf_pooled_trial.py
+python rf_run_heldout.py
+python check_folds.py
 python simulate_fingerprints.py
-python calibrated_simulation.py
-python calibrated_simulation.py --sens-only --grid
-python null_tests.py --tasks cohort_eo_hu --perms 999
-python null_tests.py --tasks cohort_ec_eo,mmidb_block,mmidb_interleaved --perms 199 --with-cross
+python calibrated_simulation.py --datasets eegmmidb
+python calibrated_simulation.py --datasets eegmmidb --sens-only --grid
+python null_tests.py --tasks mmidb_block,mmidb_interleaved --perms 199 --with-cross
+python restricted_permutation.py --inspect
+python restricted_permutation.py
 python null_tests_simulation.py
 python null_tests_simulation.py --scenarios b --datasets 160 --seed-offset 1000 --tag ext_b
 python null_tests_simulation.py --scenarios g,h --tag iid
-python make_figures.py
+python check_parallel_ties.py
+python dl_eval_schemes.py --seeds 0 1 2
+python dl_eval_schemes.py --summarize
+python export_eegmmidb_epochs.py
+python export_bci2a_epochs.py
+python train_public_benchmark.py --x PhysioNet/X_PhysioNet_50.npy --y PhysioNet/y_PhysioNet_50.npy --subject_ids PhysioNet/subject_ids_PhysioNet.npy --dataset_name PhysioNet --fs 160 --ablation
+python train_public_benchmark.py --x BCI_IV_2a/X_BCI_IV_2a.npy --y BCI_IV_2a/y_BCI_IV_2a.npy --subject_ids BCI_IV_2a/subject_ids_BCI_IV_2a.npy --dataset_name BCI_IV_2a --fs 250 --skip_filter --ablation
+python eeg_networks.py --X PhysioNet/X_PhysioNet_50.npy --y PhysioNet/y_PhysioNet_50.npy --groups PhysioNet/subject_ids_PhysioNet.npy --experiments public --fs0 160 --prefilter --out eegmmidb_repeated.csv
+python eeg_networks.py --X BCI_IV_2a/X_BCI_IV_2a.npy --y BCI_IV_2a/y_BCI_IV_2a.npy --groups BCI_IV_2a/subject_ids_BCI_IV_2a.npy --experiments public --fs0 250 --n_folds 9 --prefilter --out bci2a_loso.csv
+python deep_network_comparison.py
+python deep_network_comparison.py --summarize
 python make_figs_jne_new.py
 python make_fig_null_tests.py
+python make_figure6.py
 ```
 
-All random seeds are fixed. Permutation p values use p = (1 + #null >= observed)/(B + 1).
+The input epochs for `eeg_networks.py` and `train_public_benchmark.py` are produced by `export_eegmmidb_epochs.py` (EEGMMIDB: `X_PhysioNet_50.npy`, `y_PhysioNet_50.npy`, `subject_ids_PhysioNet.npy`) and by `export_bci2a_epochs.py` (BCI Competition IV-2a: `X_BCI_IV_2a.npy`, `y_BCI_IV_2a.npy`, `subject_ids_BCI_IV_2a.npy`).
+
+All random seeds are fixed. Permutation p values use p = (1 + #null >= observed)/(B + 1), and a hypothesis is rejected when p <= 0.05. Random-forest predictions are computed single-threaded so that tied votes are resolved identically in every run. Deep-network results depend on the GPU, the CUDA/cuDNN version and the PyTorch build and may differ slightly from the published values.
 
 ## Citation and licence
 
-Archived at Zenodo: https://doi.org/10.5281/zenodo.23608168 (concept DOI, all versions). See `CITATION.cff`. MIT licence.
+Archived at Zenodo; the DOI https://doi.org/10.5281/zenodo.23608168 resolves to the latest version, and the results in the article were produced with release 2.0.0. See `CITATION.cff`. MIT licence.

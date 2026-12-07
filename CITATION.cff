@@ -1,9 +1,9 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite the article and this software."
 title: "EEG evaluation audit: evaluation schemes, dependence-preserving permutation tests and simulations for window-based EEG classification"
-abstract: "Analysis code accompanying Cho and Kim, 'Random data splitting and window-level significance tests overstate evidence from EEG classification: dependence-preserving permutation tests, design comparisons and simulations'. Implements random-window, within-recording time and cross-subject evaluation; binomial, window-level and dependence-preserving permutation tests; label-free diagnostics (time-block pseudo-labels, participant identification); a replication on a public dataset with block and interleaved designs; and ground-truth and data-calibrated simulations, including type I error and power of evaluation-scheme x test combinations."
-version: "1.3.0"
-date-released: "2026-10-28"
+abstract: "Analysis code accompanying Cho, Lee and Kim, 'Random data splitting and window-level significance tests overstate evidence from EEG classification: dependence-preserving permutation tests, simulations and deep-network evaluation'. Uses only public data (PhysioNet EEGMMIDB, BCI Competition IV 2a). Implements random-window, within-recording time, cross-subject, trial-grouped and run-grouped evaluation; binomial, window-level and dependence-preserving permutation tests; label-free diagnostics (time-block pseudo-labels, participant identification); a replication on a public dataset with block and interleaved designs; and ground-truth and data-calibrated simulations, including type I error and power of evaluation-scheme x test combinations; restricted permutations; and evaluation of deep networks under the same schemes."
+version: "2.0.0"
+date-released: "2026-12-07"
 license: MIT
 keywords:
   - EEG
@@ -17,6 +17,9 @@ authors:
     given-names: Ha Rang
     affiliation: "Department of AI Software Convergence, Konyang University"
     orcid: "https://orcid.org/0009-0001-7645-4012"
+  - family-names: Lee
+    given-names: Han Jo
+    affiliation: "Department of Medical Artificial Intelligence, Graduate School, Konyang University"
   - family-names: Kim
     given-names: Woong Sik
     affiliation: "Department of Artificial Intelligence, Konyang University"

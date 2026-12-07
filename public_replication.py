@@ -2,13 +2,13 @@
 """
 Public-dataset replication on the PhysioNet EEG Motor Movement/Imagery Dataset (EEGMMIDB).
 
-Two designs with opposite class-recording structure are analysed with the cohort pipeline
+Two designs with opposite class-recording structure are analysed with the same pipeline
 (same channels, preprocessing, band-power features, random forest and evaluation schemes):
 
   A  BLOCK design        R01 eyes open vs R02 eyes closed - one recording per class
-                         (class and recording coincide, as in the cohort)
+                         (class and recording coincide)
   B  INTERLEAVED design  R04/R08/R12 imagined left (T1) vs right (T2) fist - both classes
-                         alternate within every run (class and recording are dissociated)
+                         are intermixed within every run (class and recording are dissociated)
 
 For each design:
   (a) random window split, (b) within-recording time split (train before 60 % of each
